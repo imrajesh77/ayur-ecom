@@ -1198,14 +1198,15 @@
         // CONFIGURATION
         // ============================================
         const firebaseConfig = {
-    apiKey: "AIzaSyCsk1j2gYDzBMtPSg9qn-nWM2fe3J0N3Yo",
-    authDomain: "ayurveda-ecom-8228a.firebaseapp.com",
-    projectId: "ayurveda-ecom-8228a",
-    storageBucket: "ayurveda-ecom-8228a.firebasestorage.app",
-    messagingSenderId: "106225088956",
-    appId: "1:106225088956:web:ff8340a2c9da3d8d1913b9",
-    measurementId: "G-V1E845X33Y"
-  };
+            apiKey: "AIzaSyCsk1j2gYDzBMtPSg9qn-nWM2fe3J0N3Yo",
+            authDomain: "ayurveda-ecom-8228a.firebaseapp.com",
+            databaseURL: "https://ayurveda-ecom-8228a-default-rtdb.firebaseio.com",
+            projectId: "ayurveda-ecom-8228a",
+            storageBucket: "ayurveda-ecom-8228a.firebasestorage.app",
+            messagingSenderId: "106225088956",
+            appId: "1:106225088956:web:ff8340a2c9da3d8d1913b9",
+            measurementId: "G-V1E845X33Y"
+        };
 
 
         const app = initializeApp(firebaseConfig);
@@ -1270,8 +1271,13 @@
         // ============================================
         const DB = {
             checkAdmin: async (uid) => {
-                const snap = await get(ref(db, `admins/${uid}`));
-                return snap.exists();
+                try {
+                    const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 8000));
+                    const snap = await Promise.race([get(ref(db, `admins/${uid}`)), timeout]);
+                    return snap.exists();
+                } catch {
+                    return false;
+                }
             },
 
             getStats: async () => {
